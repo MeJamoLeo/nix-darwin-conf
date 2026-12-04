@@ -219,6 +219,14 @@
       url = "github:sahaj-b/wayvibes";
       inputs.nixpkgs.follows = "nixpkgs-nixos";
     };
+
+    # hazkey: fcitx5 Japanese IME with live conversion (azooKey engine + Zenzai).
+    # Not in nixpkgs; this flake ships the packages and the NixOS module.
+    nix-hazkey = {
+      url = "github:aster-void/nix-hazkey";
+      inputs.nixpkgs.follows = "nixpkgs-nixos";
+      inputs.home-manager.follows = "home-manager";
+    };
   };
 
   ##################################################################################

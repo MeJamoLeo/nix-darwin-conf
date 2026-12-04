@@ -461,6 +461,29 @@
         "type": "github"
       }
     },
+    "nix-hazkey": {
+      "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs-nixos"
+        ]
+      },
+      "locked": {
+        "lastModified": 1790329191,
+        "narHash": "sha256-HYfn+tCtyY4Xl2l0InOGoaYgZMLbFw3LB11ZETjMxp0=",
+        "owner": "aster-void",
+        "repo": "nix-hazkey",
+        "rev": "9524686e361eb1ce9c054f0218e7a4b82091b847",
+        "type": "github"
+      },
+      "original": {
+        "owner": "aster-void",
+        "repo": "nix-hazkey",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1792502884,
@@ -680,6 +703,7 @@
         "hunk": "hunk",
         "neru": "neru",
         "niri": "niri",
+        "nix-hazkey": "nix-hazkey",
         "nixpkgs-claude": "nixpkgs-claude",
         "nixpkgs-darwin": "nixpkgs-darwin",
         "nixpkgs-nixos": "nixpkgs-nixos",

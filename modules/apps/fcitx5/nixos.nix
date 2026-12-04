@@ -1,5 +1,13 @@
-# 日本語入力（fcitx5 + mozc）。Wayland フロントエンドで niri 上の全アプリに効かせる。
-{pkgs, ...}: {
+# 日本語入力（fcitx5 + hazkey / mozc）。Wayland フロントエンドで niri 上の全アプリに効かせる。
+{
+  pkgs,
+  nix-hazkey,
+  ...
+}: {
+  # Adds the fcitx5 addon, hazkey-settings and the hazkey-server user service.
+  imports = [nix-hazkey.nixosModules.hazkey];
+  services.hazkey.enable = true;
+
   # ⚠ 一時回避（2026-10-23）：nixos-unstable の Qt の uic が、.ui のクラス名の先頭 `::`
   #   （`::mozc::gui::DictionaryContentTableWidget`）を "Invalid class name" で拒否するように
   #   なり、mozc（＝fcitx5-mozc）のビルドが落ちる。先頭の `::` を外すだけのパッチ
@@ -26,13 +34,18 @@
         "Groups/0" = {
           Name = "Default";
           "Default Layout" = "us";
-          DefaultIM = "mozc";
+          DefaultIM = "hazkey";
         };
         "Groups/0/Items/0" = {
           Name = "keyboard-us";
           Layout = "";
         };
         "Groups/0/Items/1" = {
+          Name = "hazkey";
+          Layout = "";
+        };
+        # mozc stays as a fallback: hazkey is young and its server can fail to start.
+        "Groups/0/Items/2" = {
           Name = "mozc";
           Layout = "";
         };
