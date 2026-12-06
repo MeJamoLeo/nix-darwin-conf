@@ -14,7 +14,9 @@ description: 授業の課題に着手できる状態まで環境を整える。�
 ## 0. 前提：Canvas トークン
 
 Canvas を叩く前に、トークンが取れるか確認する。経路は Keychain（`canvas-txst-token`）が
-主で、無いときだけ rbw にフォールバックする。**rbw がロックされていたら `rbw unlock` は
+主で、Keychain に無い・読めないとき、または Keychain のトークンが Canvas に 401 で
+拒否されたとき（期限切れ）に rbw（`canvas-open-api`）へフォールバックする。401 の再試行は
+rbw で1回だけ。rbw がロック中なら「Keychain token rejected … and rbw locked」で止まる。**rbw がロックされていたら `rbw unlock` は
 本人の手番**（パスフレーズ入力は人間に残す2種のうちの1つ）。unlock を頼むときは
 `rbw unlock` の1行だけ出す。解錠は 8 時間保つので、1セッションに1回で足りる。
 

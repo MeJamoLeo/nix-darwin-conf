@@ -18,6 +18,10 @@ import urllib.error
 import urllib.request
 
 CANVAS_BASE = "https://canvas.txstate.edu/api/v1"
+# Not overridable by env or arguments: a configurable entry name plus base URL would
+# let any vault item be sent to any host (see the audit note in bin/canvas-api.sh).
+KEYCHAIN_SERVICE = "canvas-txst-token"
+RBW_ENTRY = "canvas-open-api"
 
 
 class CanvasError(Exception):
@@ -42,28 +46,63 @@ def _run_rc(args, timeout):
         return 1
 
 
-def get_token():
-    """Keychain → だめなら rbw（解錠済みのときだけ）。★ トークンは print/log しない。"""
-    tok = _run_out(["/usr/bin/security", "find-generic-password", "-s", "canvas-txst-token", "-w"], 10)
-    if tok:
-        return tok
+def _keychain_token():
+    return _run_out(["/usr/bin/security", "find-generic-password", "-s", KEYCHAIN_SERVICE, "-w"], 10)
+
+
+def _rbw_token():
+    """Return (token, problem); problem is "locked" or "lookup failed" when token is empty."""
     rb = shutil.which("rbw")
-    if rb and _run_rc([rb, "unlocked"], 10) == 0:
-        tok = _run_out([rb, "get", "canvas-open-api"], 15)
-        if tok:
-            return tok
-        raise CanvasError("no Canvas token (Keychain missing, rbw lookup failed)")
-    raise CanvasError("no Canvas token (Keychain missing, rbw locked)")
+    if not rb or _run_rc([rb, "unlocked"], 10) != 0:
+        return "", "locked"
+    tok = _run_out([rb, "get", RBW_ENTRY], 15)
+    return (tok, "") if tok else ("", "lookup failed")
+
+
+def _token_with_source():
+    tok = _keychain_token()
+    if tok:
+        return tok, "keychain"
+    tok, problem = _rbw_token()
+    if tok:
+        return tok, "rbw"
+    raise CanvasError(f"no Canvas token (Keychain missing, rbw {problem})")
+
+
+def get_token():
+    """Keychain first, rbw (only when unlocked) otherwise. Never print or log the token.
+
+    An expired Keychain token is not detected here: only the HTTP call can see the 401,
+    so that fallback lives in http_get_json.
+    """
+    return _token_with_source()[0]
+
+
+def _get(path, tok):
+    req = urllib.request.Request(CANVAS_BASE + path, headers={"Authorization": f"Bearer {tok}",
+                                                                "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode("utf-8"))
 
 
 def http_get_json(path):
-    """Canvas API の GET。path は /courses/... のように API ルートからの相対。"""
-    tok = get_token()
-    req = urllib.request.Request(CANVAS_BASE + path, headers={"Authorization": f"Bearer {tok}",
-                                                                "Accept": "application/json"})
+    """Canvas API の GET。path は /courses/... のように API ルートからの相対。
+
+    A 401 on the Keychain token is retried exactly once with the rbw token.
+    """
+    tok, source = _token_with_source()
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return json.loads(r.read().decode("utf-8"))
+        try:
+            return _get(path, tok)
+        except urllib.error.HTTPError as e:
+            if e.code != 401 or source != "keychain":
+                raise
+        tok, problem = _rbw_token()
+        if not tok:
+            raise CanvasError(f"Keychain token rejected by Canvas (HTTP 401) and rbw {problem}")
+        return _get(path, tok)
+    except CanvasError:
+        raise
     except urllib.error.HTTPError as e:
         raise CanvasError(f"Canvas HTTP {e.code}")
     except Exception as e:
