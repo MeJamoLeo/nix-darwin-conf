@@ -38,6 +38,11 @@
       n = "1";
       bundle = "com.linear"; # Linear
     }
+    {
+      key = "2";
+      n = "2";
+      bundle = "com.apple.ActivityMonitor"; # アクティビティモニタ
+    }
   ];
 in {
   home.packages = [appPad];

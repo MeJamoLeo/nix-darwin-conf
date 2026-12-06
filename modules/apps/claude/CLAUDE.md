@@ -50,6 +50,22 @@ PDF・配布ファイル・原本・授業の物は `~/Store/` に置く。**振
 - **Fable は「判断の単発委譲」でだけ使う。** メインセッションのモデルには据えず、`/advisor`（設計判断のセカンドオピニオン）経由で **1論点1体・並列禁止・実装させない**。それ以外の fan-out / 作業ループに Fable を委譲先として使わない（`~/.claude/settings.json` の `permissions.ask` に `Agent(model:fable)` を置いて、偶発的な増殖にゲートを掛けてある）。
 - 用途別の対応表と詳細は claude-obsidian の CLAUDE.md「モデル規律」が正史。
 
+## Web 検索の回数上限に当たったら Orca で別セッションに逃がす
+
+WebSearch の回数上限はセッション単位で、サブエージェントも同じ枠を食う。
+上限で検索が拒否されたら、調査を「未確認」のまま打ち切らず、Orca の CLI で新しいセッションを立ててそこに続きを検索させる。
+
+- 手順は `orca-cli` スキルを先に読む（版に合ったガイドは `orca skills get orca-cli`）。
+  起動は同じ worktree に新しいタブで：
+  `orca agent launch --agent claude --model <sonnet の model id> --prompt "<調査ブリーフ>" --json`
+  （`--focus` は付けない。ユーザーの画面を奪わないため）。
+- ブリーフは自己完結させる：目的・取れなかった項目の一覧・既に確認済みの数字・報告形式。
+  新しいセッションはこの会話を知らない。
+- 結果は `orca agent read <orcaSessionId> --json` で回収し、元のセッションで突き合わせる。
+  相手の端末に `terminal send` で文字を打ち込まない（追加の指示は `orchestration send`）。
+- モデル規律はそのまま適用する：検索の作業セッションは sonnet。
+- 上限に当たる前の予防：検索を fan-out するときは、1体あたりの検索回数の目安をブリーフに書く。
+
 ## Code language and comments
 
 - Write new code, comments, user-visible strings, config and commit messages in English. Talk to the user in their language. Do not mass-translate existing Japanese.
