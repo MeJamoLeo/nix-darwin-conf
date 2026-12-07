@@ -30,6 +30,10 @@ pkgs.librewolf.override {
       // ⚠ 切るとログイン状態が残り、閲覧履歴が育ち始める
       //   （このブラウザが「使い捨て」である根拠がこの1行）。
       lockPref("browser.privatebrowsing.autostart", true);
+      // resistFingerprinting makes YouTube stop serving video after about a minute.
+      // Exempt only YouTube instead of turning it off, so every other site keeps it.
+      lockPref("privacy.resistFingerprinting", true);
+      lockPref("privacy.resistFingerprinting.exemptedDomains", "youtube.com,*.youtube.com");
     ''
     + (
       if gate
