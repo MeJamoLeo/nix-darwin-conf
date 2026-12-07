@@ -52,7 +52,12 @@ let
   cfg = config.my.youtubeGate;
   pac = import ./pac.nix {inherit pkgs;};
   librewolf = import ./librewolf.nix {
-    inherit pkgs pac;
+    inherit pkgs;
+    # YouTube is allowed here on purpose: private-only means a logged-out, non-personalised feed.
+    pac = import ./pac.nix {
+      inherit pkgs;
+      allowYouTube = true;
+    };
     gate = cfg.enable;
   };
 

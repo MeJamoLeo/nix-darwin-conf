@@ -34,6 +34,7 @@ pkgs.librewolf.override {
     + (
       if gate
       then ''
+        // The PAC passed in here leaves YouTube open (see darwin.nix); X and Instagram stay blocked.
         // youtube-gate の柵。2 = PAC を使う。file:// の PAC は Firefox 系なら読める
         // （macOS 側は file:// PAC を廃止済み。darwin.nix のヘッダ参照）。
         lockPref("network.proxy.type", 2);
