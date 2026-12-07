@@ -226,6 +226,10 @@ in {
         "browser.shell.checkDefaultBrowser" = false;
         # Space を切り替えたとき、前回そこで見ていたタブに戻る（区画の記憶）。
         "zen.workspaces.continue-where-left-off" = true;
+        # Container = Google account (school: TXST, personal: none, job hunt: planned).
+        # A tab opened in a container jumps to the Space whose default is that container,
+        # so an external link rewritten to `ext+container:` lands in the right Space.
+        "zen.workspaces.force-container-workspace" = true;
 
         # 見た目の骨格を機体間で揃える（2026-10-23）。x1nano だけ縦タブが右・URL バーが常時
         # フロート・ブックマークバー無しになっていて「なんか変」だった（どれも実行時に
@@ -984,10 +988,9 @@ in {
               };
             };
           };
-          routes = {
-            "gmail".reference = "mail.google.com";
-            "gcal".reference = "calendar.google.com";
-          };
+          # No mail.google.com / calendar.google.com routes: Spaces are split by Google account,
+          # and a host route would pull school and job-hunt Gmail into Life's (personal) cookies.
+          routes = {};
         };
       };
 
