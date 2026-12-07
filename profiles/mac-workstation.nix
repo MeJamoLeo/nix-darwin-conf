@@ -33,6 +33,10 @@
     ../modules/apps/claude/darwin.nix # managed settings（秘密読み出し禁止 hook。エージェント自身に外させない層）
   ];
 
+  # Off, not removed: the off state runs the cleanup (system PAC, Zen prefs.js) that a plain
+  # un-import would skip. Re-enable by deleting this line.
+  my.youtubeGate.enable = false;
+
   # ── ユーザー層（home-manager）───────────────────────────
   home-manager.users.${username} = {
     imports = [
