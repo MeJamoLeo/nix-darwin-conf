@@ -49,7 +49,7 @@ pkgs.librewolf.override {
 
   # 起動時に開くページ。autostart でプライベート固定でも StartPage="homepage" は効く。
   extraPolicies.Homepage = {
-    URL = "https://musicforprogramming.net";
+    URL = "https://twostrangers.pages.dev/";
     StartPage = "homepage";
   };
 
